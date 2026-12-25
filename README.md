@@ -1,8 +1,8 @@
-# How sensitive is a lake nitrogen estimate to missing readings?
+# What changes when almost half the nitrogen readings are missing?
 
-Only 3,962 of 8,758 lakes had all eight analysis fields. Does the association between agricultural land share and nitrogen change when we account for those gaps?
+Only 3,962 of 8,758 lakes had complete measurements on all eight fields. An analysis limited to those lakes would leave out more than half the sample. I compared that estimate with one that accounts for missing outcomes and predictors.
 
-**A 10 percentage point increase in agricultural share was associated with 200.8 more nitrogen units after imputation**, compared with 188.9 among complete records. The imputed estimate has a wider interval despite using more records. The uncertainty between imputations accounts for most of its variance.
+**For a 10 percentage point difference in agricultural land share, the adjusted nitrogen difference rose from 188.9 to 200.8 after imputation.** The interval also got wider. Between-imputation uncertainty outweighed the apparent gain from including more lakes.
 
 ![The adjusted estimate ranges from 183.2 to 218.4 when imputed nitrogen values are scaled by 0.8 or 1.2.](figure.svg)
 
@@ -13,26 +13,31 @@ Only 3,962 of 8,758 lakes had all eight analysis fields. Does the association be
 | Missing values 20% lower | 183.2 | 162.3–204.2 |
 | Missing values 20% higher | 218.4 | 188.2–248.7 |
 
-## Model and sensitivity
+## What I changed from the course analysis
 
-The outcome is median total nitrogen. I adjusted for Secchi depth, lake area, maximum depth, pasture and forest shares and the shoreline development index. Agricultural share is coded as a fraction. The reported contrast is one tenth of the fitted coefficient. The physical concentration unit and observation dates remain unverified, so comparisons stay on the input scale.
+I used predictive mean matching and regression in Penn State STAT 580. In this extension I revisited the variance calculation and asked how strongly the estimate depends on the missing nitrogen values.
 
-There were 4,301 missing responses. Several predictors were incomplete too. The primary analysis assumes missingness can be explained by the observed fields. Twenty independently initialized chains use ten sweeps each, with seed 580. The base R implementation estimates an observed regression for each incomplete variable and draws regression parameters for missing rows. It randomly selects one of five nearby observed donors by predicted mean. The multivariable regression is fit separately on each completed sample.
+- **Scale.** The outcome is median total nitrogen. Agricultural share is a fraction, so I report one tenth of its coefficient. I adjusted for Secchi depth, area, maximum depth, pasture and forest shares, and shoreline development. The course extract is labeled LAGOS. Its concentration unit and measurement dates are unverified, so I retain its numeric scale.
+- **Imputation.** Nitrogen was missing for 4,301 lakes. Several predictors were incomplete too. I used 20 independently initialized chains of ten sweeps each (seed 580). For each incomplete variable the procedure fits a regression on observed values, draws parameters and samples a donor from five nearby predicted means. I fitted the analysis model to each completed sample.
+- **Pooling.** The earlier calculation omitted the finite-imputation adjustment. For 20 fits, I added 1.05 times the between-fit variance to the average within-fit variance. I used Rubin’s large-sample degrees of freedom for a t interval. Correcting that multiplier changes uncertainty only. The earlier estimate of about 194.3 also used a different donor implementation and five imputations.
 
-For m estimates, total variance equals average within-fit variance plus (1 + 1/m) times the variance between estimates. The earlier five-imputation calculation omitted that multiplier. This implementation uses Rubin's large-sample degrees of freedom and a t interval. The original reported slope corresponds to approximately 194.3 on this scale. Differences in the donor implementation and number of chains affect the point estimate. Correcting the pooling formula alone affects uncertainty.
+## How far would the estimate move?
 
-The first and last ten chains gave estimates of 202.8 and 198.8. The [sweep averages](results.md) check for gross drift without establishing convergence. Sensitivity scenarios multiply only the imputed nitrogen readings after completion. They illustrate departures from the primary assumption and do not bound every missingness mechanism.
+The primary model assumes the observed fields explain missingness. Scaling only imputed nitrogen values down or up by 20% gave estimates of 183.2 and 218.4. Both remain positive. Other missingness patterns could have larger effects.
 
-Extreme values, spatial dependence, separately imputed land shares and model-based standard errors limit inference. This observational model cannot identify a causal effect of changes in land use.
+The first and last ten chains gave 202.8 and 198.8. I’d use the [sweep summaries](results.md) to look for obvious drift, alongside further convergence checks. Spatial dependence, extreme values, separately imputed land shares and model-based standard errors all limit interpretation. The analysis estimates an association between lakes.
 
 ## Reproduce
 
-Run `Rscript --vanilla run.R` followed by `Rscript --vanilla tests.R` from the repository root. Tested with R 4.5.3. Only standard R packages are used. The local renv lockfile records the environment. The build runs offline and regenerates the chart and numerical report.
+Tested offline with R 4.5.3 and standard R packages. The renv lockfile records the environment. Run both commands from the repository root to regenerate the chart and report and run the tests.
+
+```sh
+Rscript --vanilla run.R
+Rscript --vanilla tests.R
+```
 
 [summary.R](summary.R) holds coefficients, variances, counts and aggregate sweep diagnostics. The ordinary build reconstructs the pooled estimates and scenarios. Tests exercise the imputation pipeline on synthetic inputs and check the pooling formula against a hand calculation.
 
 With authorized source access, pipe a numeric CSV with the eight columns listed in [prepare.R](prepare.R), in that order, into `Rscript --vanilla prepare.R check.R`. Exclude identifiers and coordinates. Use a fresh output path. This optional step reruns the chained imputations. Keep all raw or completed samples outside version control.
 
-## Source and contribution
-
-This is a new AI-assisted reanalysis of a Penn State STAT 580 missing-data exercise using a course extract labeled LAGOS. The course supplied the dataset. My coursework applied predictive mean matching and regression. The new pooling checks and sensitivity scenarios extend that work. The repository excludes row-level data, lake identifiers and assignment text.
+I used AI to help implement the R workflow and check the pooling arithmetic. The published inputs contain aggregate diagnostics and estimates. Lake identifiers and locations stay out of the analysis package.
