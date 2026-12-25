@@ -35,4 +35,4 @@ With authorized source access, pipe a numeric CSV with the eight columns listed 
 
 ## Source and contribution
 
-This is a new AI-assisted reanalysis of a Penn State STAT 580 missing-data exercise using a course extract labeled LAGOS. The course supplied the dataset. My coursework applied predictive mean matching and regression. The new pooling checks and sensitivity scenarios extend that work. No row-level data, lake identifiers, assignment text are redistributed.
+This is a new AI-assisted reanalysis of a Penn State STAT 580 missing-data exercise using a course extract labeled LAGOS. The course supplied the dataset. My coursework applied predictive mean matching and regression. The new pooling checks and sensitivity scenarios extend that work. The repository excludes row-level data, lake identifiers and assignment text.
